@@ -15,9 +15,11 @@ Tope aprobado por David: 10.000 créditos.
 | 2026-12-03 | Vídeos montaje (7 planos) | Kling 2.5 | 5 s, 1080p, 16:9 | 2.275 | Todos buenos. Peso muerto: se usa el tramo 3,0–4,6 s (antes la cabeza sale del encuadre) |
 | 2026-12-03 | Montaje portada (ffmpeg) | — | 13,6 s, 7 cortes | 0 | hero-1920.mp4 2,8 MB, hero-1280.mp4 1,4 MB. Sustituye al vídeo v2 (David pidió algo más dinámico) |
 
-**Total gastado:** ≈ 5.195 de 10.000
+| 2026-12-03 | Plano final rehecho (petición de David: mujer delante, hombre detrás) | GPT 2.6 (2 variantes) + Kling 2.5 | ref. fotograma anterior; 5 s 1080p | 160 + 325 | Se usa el tramo 2,5–4,0 s a 0,75× (al ponerse de pie se corta la cabeza). Montaje: 12,75 s, 2,5 MB / 1,3 MB |
 
-**Cortes del montaje (s):** 0 mancuerna · 2,0 kettlebell · 3,8 peso muerto · 5,4 polea · 7,2 pilates · 9,2 presoterapia · 11,0 zancadas en grupo · fin 13,58.
+**Total gastado:** ≈ 5.680 de 10.000
+
+**Cortes del montaje (s):** 0 mancuerna · 2,0 kettlebell · 3,8 peso muerto · 5,4 polea · 7,2 pilates · 9,2 presoterapia · 11,0 zancadas en grupo (cámara lenta) · fin 12,75.
 
 **Por qué Kling 2.5:** Seedance 2.5 costaba 6.320 créditos por 8 s a 1080p; Kling 2.5 cuesta 650 por 10 s a 1080p, con fotograma inicial y final.
 

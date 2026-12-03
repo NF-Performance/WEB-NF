@@ -1,0 +1,48 @@
+@font-face {
+  font-family: Jost;
+  src: url('/fonts/jost-latin-400-normal.woff2') format('woff2');
+  font-weight: 400;
+  font-style: normal;
+  font-display: swap;
+}
+
+@font-face {
+  font-family: Jost;
+  src: url('/fonts/jost-latin-300-normal.woff2') format('woff2');
+  font-weight: 300;
+  font-style: normal;
+  font-display: swap;
+}
+
+@font-face {
+  font-family: Jost;
+  src: url('/fonts/jost-latin-500-normal.woff2') format('woff2');
+  font-weight: 500;
+  font-style: normal;
+  font-display: swap;
+}
+
+@font-face {
+  font-family: Jost;
+  src: url('/fonts/jost-latin-600-normal.woff2') format('woff2');
+  font-weight: 600;
+  font-style: normal;
+  font-display: swap;
+}
+
+* { box-sizing: border-box; }
+html { scroll-behavior: smooth; }
+body {
+  margin: 0;
+  background: var(--bg);
+  color: var(--ink);
+  font-family: Jost, system-ui, sans-serif;
+  font-size: var(--fs-body);
+  line-height: 1.55;
+}
+main { max-width: 72rem; margin: 0 auto; padding: var(--space-4); }
+section { padding: var(--space-8) 0; border-bottom: 1px solid var(--line); }
+h1, h2 { line-height: 1.1; }
+h1 { font-size: clamp(2.5rem, 8vw, 4.5rem); }
+h2 { font-size: clamp(2rem, 5vw, 3.5rem); }
+a { color: var(--gold-text); }

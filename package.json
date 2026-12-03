@@ -1,0 +1,13 @@
+{
+  "name": "nf-performance-web",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "test": "playwright test --trace off",
+    "serve": "serve site -l 4173"
+  },
+  "devDependencies": {
+    "@playwright/test": "1.65.0",
+    "serve": "^14.2.4"
+  }
+}

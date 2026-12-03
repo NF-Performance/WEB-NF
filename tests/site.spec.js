@@ -16,6 +16,12 @@ test('contact-applied', async ({ page }) => {
   await expect(page.locator('[data-contact="email"]').first()).toHaveAttribute('href', 'mailto:infonfperformance@gmail.com');
 });
 
+test('services-cta-label', async ({ page }) => {
+  await page.goto('/');
+  await expect(page.locator('.services-cta a')).toHaveText('Escríbenos por WhatsApp');
+  await expect(page.locator('.services-cta a')).toHaveAttribute('href', /^https:\/\/wa\.me\/34634753925/);
+});
+
 test('fonts-local', async ({ page }) => {
   const remoteFontRequests = [];
   page.on('request', request => {
@@ -169,4 +175,107 @@ test('hero-words-no-overlap', async ({ page }) => {
     });
     expect(intersects).toBe(false);
   }
+});
+
+test('hero-words-not-under-header', async ({ page }) => {
+  await page.setViewportSize({ width: 1440, height: 900 });
+  await page.goto('/');
+  await page.evaluate(() => window.scrollTo(0, window.innerHeight * 0.75));
+  await page.waitForTimeout(500);
+  await page.locator('#hero-media video').evaluate(element => {
+    element.pause();
+    element.currentTime = 1;
+    element.dispatchEvent(new Event('seeked'));
+  });
+  const visibleOrOverlapping = await page.evaluate(() => {
+    const words = document.querySelector('.hero-words');
+    const header = document.querySelector('.site-header');
+    const wordsStyle = getComputedStyle(words);
+    const a = words.getBoundingClientRect();
+    const b = header.getBoundingClientRect();
+    const intersects = a.width > 0 && a.height > 0 && b.width > 0 && b.height > 0 && !(a.right <= b.left || a.left >= b.right || a.bottom <= b.top || a.top >= b.bottom);
+    return wordsStyle.opacity !== '0' && intersects;
+  });
+  expect(visibleOrOverlapping).toBe(false);
+});
+
+test('services-complete', async ({ page }) => {
+  await page.goto('/');
+  const services = page.locator('#servicios');
+  for (const text of [
+    'Grupos de entrenamiento',
+    'Entrenamiento personalizado',
+    'Yoga',
+    'Pilates',
+    'Quiromasaje',
+    'Presoterapia',
+    'Planes nutricionales',
+    'Suplementación',
+    'Prevención y recuperación de lesiones',
+    'Entrenamiento de alto rendimiento',
+  ]) await expect(services).toContainText(text);
+});
+
+test('services-readable', async ({ page }) => {
+  await page.goto('/');
+  const contrast = await page.locator('.service-card li span').first().evaluate(element => {
+    const parse = color => color.match(/\d+(?:\.\d+)?/g).slice(0, 3).map(Number).map(channel => {
+      const value = channel / 255;
+      return value <= 0.03928 ? value / 12.92 : ((value + 0.055) / 1.055) ** 2.4;
+    });
+    const luminance = rgb => 0.2126 * rgb[0] + 0.7152 * rgb[1] + 0.0722 * rgb[2];
+    const foreground = luminance(parse(getComputedStyle(element).color));
+    const background = luminance(parse(getComputedStyle(element.closest('.service-card')).backgroundColor));
+    return (Math.max(foreground, background) + 0.05) / (Math.min(foreground, background) + 0.05);
+  });
+  expect(contrast).toBeGreaterThanOrEqual(7);
+
+  for (const viewport of [{ width: 390, height: 844 }, { width: 1440, height: 900 }]) {
+    await page.setViewportSize(viewport);
+    await page.goto('/');
+    const descriptionSizes = await page.locator('.service-card li span').evaluateAll(elements => elements.map(element => parseFloat(getComputedStyle(element).fontSize)));
+    const nameSizes = await page.locator('.service-card strong').evaluateAll(elements => elements.map(element => parseFloat(getComputedStyle(element).fontSize)));
+    const introSize = await page.locator('.services-intro p').evaluate(element => parseFloat(getComputedStyle(element).fontSize));
+    expect(descriptionSizes.every(size => size >= (viewport.width >= 1024 ? 18 : 17))).toBe(true);
+    expect(nameSizes.every(size => size >= 18)).toBe(true);
+    expect(introSize).toBeGreaterThanOrEqual(18);
+  }
+});
+
+test('services-areas', async ({ page }) => {
+  await page.goto('/');
+  await expect(page.locator('.service-card')).toHaveCount(4);
+});
+
+test('videos-lazy', async ({ page }) => {
+  await page.setViewportSize({ width: 1440, height: 900 });
+  const clipRequests = [];
+  page.on('request', request => {
+    if (/media\/clip-.*\.mp4/.test(request.url())) clipRequests.push(request.url());
+  });
+  await page.goto('/');
+  await page.waitForTimeout(250);
+  expect(clipRequests).toEqual([]);
+  await page.locator('#servicios').scrollIntoViewIfNeeded();
+  await expect.poll(() => clipRequests.length).toBeGreaterThan(0);
+});
+
+test('services-reduced-motion', async ({ page }) => {
+  await page.emulateMedia({ reducedMotion: 'reduce' });
+  const clipRequests = [];
+  page.on('request', request => {
+    if (/media\/clip-.*\.mp4/.test(request.url())) clipRequests.push(request.url());
+  });
+  await page.goto('/');
+  await page.locator('#servicios').scrollIntoViewIfNeeded();
+  await page.waitForTimeout(250);
+  expect(await page.locator('video[data-lazy]').evaluateAll(videos => videos.every(video => !video.currentSrc))).toBe(true);
+  expect(clipRequests).toEqual([]);
+  await expect(page.locator('.marquee-track').first()).toHaveCSS('animation-name', 'none');
+});
+
+test('services-no-horizontal-scroll', async ({ page }) => {
+  await page.setViewportSize({ width: 360, height: 800 });
+  await page.goto('/');
+  expect(await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth)).toBe(true);
 });

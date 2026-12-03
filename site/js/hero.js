@@ -38,6 +38,28 @@ export function initHero(root = document) {
   let frameId = 0;
   let lastCut = -1;
   let wasPlaying = false;
+  let visibilityFrameId = 0;
+
+  function updateWordsVisibility() {
+    const header = root.querySelector('.site-header');
+    const wordsBox = words.getBoundingClientRect();
+    const heroBox = hero.getBoundingClientRect();
+    const headerBox = header?.getBoundingClientRect();
+    const intersectsHeader = headerBox && wordsBox.width > 0 && wordsBox.height > 0 && !(wordsBox.right <= headerBox.left || wordsBox.left >= headerBox.right || wordsBox.bottom <= headerBox.top || wordsBox.top >= headerBox.bottom);
+    words.classList.toggle('is-obscured', heroBox.bottom <= window.innerHeight * 0.6 || intersectsHeader);
+  }
+
+  function scheduleWordsVisibility() {
+    if (visibilityFrameId) return;
+    visibilityFrameId = requestAnimationFrame(() => {
+      visibilityFrameId = 0;
+      updateWordsVisibility();
+    });
+  }
+
+  updateWordsVisibility();
+  window.addEventListener('scroll', scheduleWordsVisibility, { passive: true });
+  window.addEventListener('resize', scheduleWordsVisibility, { passive: true });
 
   function render(time, animateBeat = true) {
     const word = activeWord(time);

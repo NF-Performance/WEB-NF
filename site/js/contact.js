@@ -24,6 +24,6 @@ export function applyContact(root = document) {
     const value = values[element.dataset.contact];
     if (!value) continue;
     if (value.href) element.setAttribute('href', value.href);
-    element.textContent = value.text;
+    if (!element.hasAttribute('data-contact-keep-text')) element.textContent = value.text;
   }
 }

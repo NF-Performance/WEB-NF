@@ -39,8 +39,8 @@ body{overflow-x:hidden}
 .about-copy,.forties-section,.app-copy,.contact-copy,.contact-details dd,.site-footer{overflow-wrap:anywhere}
 .center-gallery{grid-template-columns:repeat(3,minmax(0,1fr))}
 .center-gallery img{max-width:100%;height:100%}
-.map-illustration svg{height:auto;min-height:0}
+.map-illustration svg{height:100%;min-height:440px}
 button,a{touch-action:manipulation}
-@media(max-width:720px){.center-gallery{grid-template-columns:repeat(2,minmax(0,1fr))}.map-illustration svg{height:auto;min-height:0}}
+@media(max-width:720px){.center-gallery{grid-template-columns:repeat(2,minmax(0,1fr));grid-auto-flow:dense}.center-gallery picture:nth-child(7){grid-column:span 2}.map-illustration svg{min-height:300px}}
 @media(prefers-reduced-motion:reduce){.button,.service-card{transition:none}}
 .contact-actions .button-secondary{color:var(--ink)}.center-gallery{grid-auto-flow:dense}#despues-titulo{line-height:1}

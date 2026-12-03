@@ -31,6 +31,57 @@ test('fonts-local', async ({ page }) => {
   expect(remoteFontRequests).toEqual([]);
 });
 
+test('display-font', async ({ page }) => {
+  await page.goto('/');
+  await expect(page.locator('#inicio-titulo')).toHaveCSS('font-family', /Anton/);
+  await expect(page.locator('#servicios-titulo')).toHaveCSS('font-family', /Anton/);
+  expect(await page.evaluate(() => document.fonts.check('1em Anton'))).toBe(true);
+});
+
+test('services-tabs', async ({ page }) => {
+  await page.setViewportSize({ width: 1440, height: 900 });
+  await page.goto('/');
+  const tabs = page.locator('[role="tab"]');
+  await expect(tabs).toHaveCount(4);
+  const groups = page.getByRole('tab', { name: /GRUPOS/ });
+  await groups.click();
+  await expect(groups).toHaveAttribute('aria-selected', 'true');
+  await expect(page.locator('[role="tabpanel"][data-area="grupos"]')).toBeVisible();
+  await expect(page.locator('[role="tabpanel"][data-area="fuerza"]')).toBeHidden();
+  await groups.focus();
+  await page.keyboard.press('ArrowRight');
+  await expect(page.getByRole('tab', { name: /CUERPO Y MENTE/ })).toHaveAttribute('aria-selected', 'true');
+});
+
+test('services-no-js', async ({ browser }) => {
+  const context = await browser.newContext({ javaScriptEnabled: false });
+  const page = await context.newPage();
+  await page.goto('http://localhost:4173/');
+  for (const name of [
+    'Grupos de entrenamiento', 'Entrenamiento personalizado', 'Yoga', 'Pilates',
+    'Quiromasaje', 'Presoterapia', 'Planes nutricionales', 'Suplementación',
+    'Prevención y recuperación de lesiones', 'Entrenamiento de alto rendimiento',
+  ]) await expect(page.locator('#servicios')).toContainText(name);
+  await context.close();
+});
+
+test('hero-strip-links', async ({ page }) => {
+  await page.setViewportSize({ width: 1440, height: 900 });
+  await page.goto('/');
+  const links = page.locator('.hero-strip a');
+  await expect(links).toHaveCount(4);
+  expect(await links.evaluateAll(elements => elements.map(element => element.getAttribute('href')))).toEqual(['#servicios', '#servicios', '#servicios', '#servicios']);
+  await page.getByRole('link', { name: /02 GRUPOS/ }).click();
+  await expect(page).toHaveURL(/#servicios$/);
+  await expect(page.getByRole('tab', { name: /GRUPOS/ })).toHaveAttribute('aria-selected', 'true');
+});
+
+test('section-numbers', async ({ page }) => {
+  await page.goto('/');
+  await expect(page.locator('#servicios')).toContainText('02');
+  await expect(page.locator('#servicios .section-number')).toBeVisible();
+});
+
 test('body-size', async ({ page }) => {
   await page.goto('/');
   const fontSize = await page.locator('p').first().evaluate(element => parseFloat(getComputedStyle(element).fontSize));

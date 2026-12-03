@@ -38,19 +38,21 @@ test('display-font', async ({ page }) => {
   expect(await page.evaluate(() => document.fonts.check('1em Anton'))).toBe(true);
 });
 
-test('services-tabs', async ({ page }) => {
+test('services-always-visible', async ({ page }) => {
   await page.setViewportSize({ width: 1440, height: 900 });
   await page.goto('/');
-  const tabs = page.locator('[role="tab"]');
-  await expect(tabs).toHaveCount(4);
-  const groups = page.getByRole('tab', { name: /GRUPOS/ });
-  await groups.click();
-  await expect(groups).toHaveAttribute('aria-selected', 'true');
-  await expect(page.locator('[role="tabpanel"][data-area="grupos"]')).toBeVisible();
-  await expect(page.locator('[role="tabpanel"][data-area="fuerza"]')).toBeHidden();
-  await groups.focus();
-  await page.keyboard.press('ArrowRight');
-  await expect(page.getByRole('tab', { name: /CUERPO Y MENTE/ })).toHaveAttribute('aria-selected', 'true');
+  await expect(page.locator('[role="tab"], [role="tablist"], [role="tabpanel"]')).toHaveCount(0);
+  const panels = page.locator('.service-panel');
+  await expect(panels).toHaveCount(4);
+  for (const panel of await panels.all()) await expect(panel).toBeVisible();
+});
+
+test('services-cta-prominent', async ({ page }) => {
+  await page.setViewportSize({ width: 1440, height: 900 });
+  await page.goto('/');
+  const size = await page.locator('.services-cta p').evaluate(element => parseFloat(getComputedStyle(element).fontSize));
+  expect(size).toBeGreaterThanOrEqual(40);
+  await expect(page.locator('.services-cta p')).toHaveCSS('font-family', /Anton/);
 });
 
 test('services-no-js', async ({ browser }) => {
@@ -70,10 +72,10 @@ test('hero-strip-links', async ({ page }) => {
   await page.goto('/');
   const links = page.locator('.hero-strip a');
   await expect(links).toHaveCount(4);
-  expect(await links.evaluateAll(elements => elements.map(element => element.getAttribute('href')))).toEqual(['#servicios', '#servicios', '#servicios', '#servicios']);
+  expect(await links.evaluateAll(elements => elements.map(element => element.getAttribute('href')))).toEqual(['#servicio-fuerza', '#servicio-grupos', '#servicio-cuerpo-mente', '#servicio-recuperacion']);
   await page.getByRole('link', { name: /02 GRUPOS/ }).click();
-  await expect(page).toHaveURL(/#servicios$/);
-  await expect(page.getByRole('tab', { name: /GRUPOS/ })).toHaveAttribute('aria-selected', 'true');
+  await expect(page).toHaveURL(/#servicio-grupos$/);
+  await expect(page.locator('#servicio-grupos')).toBeInViewport();
 });
 
 test('section-numbers', async ({ page }) => {
@@ -389,20 +391,6 @@ test('netlify-headers', async () => {
   expect(flat).toContain('for = "/fonts/*" [headers.values] Cache-Control = "public, max-age=31536000, immutable"');
   expect(flat).toContain('for = "/media/*" [headers.values] Cache-Control = "public, max-age=604800"');
   expect(flat).toContain('for = "/img/*" [headers.values] Cache-Control = "public, max-age=604800"');
-});
-
-test('single-tablist', async ({ page }) => {
-  await page.goto('/');
-  const tablist = page.locator('[role="tablist"]');
-  await expect(tablist).toHaveCount(1);
-  const tabs = tablist.locator('[role="tab"]');
-  await expect(tabs).toHaveCount(4);
-  await page.locator('#tab-fuerza').focus();
-  await page.keyboard.press('ArrowRight');
-  await expect(page.locator('#tab-grupos')).toBeFocused();
-  await expect(page.locator('#tab-grupos')).toHaveAttribute('aria-selected', 'true');
-  await page.keyboard.press('End');
-  await expect(page.locator('#tab-recuperacion')).toBeFocused();
 });
 
 test('app-section', async ({ page }) => {

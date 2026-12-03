@@ -395,6 +395,61 @@ test('contact-links', async ({ page }) => {
   await expect(page.locator('a[href=""]')).toHaveCount(0);
 });
 
+test('seo-meta', async ({ page }) => {
+  await page.goto('/');
+  await expect(page).toHaveTitle(/NF Performance.*Sangonera la Verde/);
+  const description = page.locator('meta[name="description"]');
+  await expect(description).toHaveCount(1);
+  expect((await description.getAttribute('content')).length).toBeGreaterThanOrEqual(120);
+  expect((await description.getAttribute('content')).length).toBeLessThanOrEqual(160);
+  await expect(page.locator('meta[property="og:title"]')).toHaveCount(1);
+  await expect(page.locator('meta[property="og:description"]')).toHaveCount(1);
+  await expect(page.locator('meta[property="og:image"]')).toHaveAttribute('content', /^https:\/\/nf-performance-web\.netlify\.app\/img\/og-image\.jpg$/);
+  await expect(page.locator('meta[property="og:type"]')).toHaveCount(1);
+  await expect(page.locator('meta[property="og:locale"]')).toHaveAttribute('content', 'es_ES');
+  await expect(page.locator('meta[name="twitter:card"]')).toHaveAttribute('content', 'summary_large_image');
+  await expect(page.locator('link[rel="canonical"]')).toHaveAttribute('href', 'https://nf-performance-web.netlify.app/');
+  await expect(page.locator('html')).toHaveAttribute('lang', 'es');
+  await expect(page.locator('link[rel="icon"]')).toHaveAttribute('href', '/favicon.svg');
+  await expect(page.locator('link[rel="apple-touch-icon"]')).toHaveCount(1);
+});
+
+test('jsonld', async ({ page }) => {
+  await page.goto('/');
+  const data = await page.locator('script[type="application/ld+json"]').evaluate(element => JSON.parse(element.textContent));
+  expect(data['@type']).toContain('HealthClub');
+  expect(data.name).toBe('NF Performance');
+  expect(data.openingHours).toBe('Mo-Sa 06:30-22:00');
+  expect(data.address).toMatchObject({ streetAddress: 'Calle Mayor 31', postalCode: '30833', addressLocality: 'Sangonera la Verde', addressRegion: 'Murcia', addressCountry: 'ES' });
+  expect(data).toMatchObject({ telephone: '+34634753925', email: 'infonfperformance@gmail.com', url: 'https://nf-performance-web.netlify.app/' });
+  expect(data.sameAs).toContain('https://www.instagram.com/performancenf/');
+  expect(data).not.toHaveProperty('aggregateRating');
+  expect(data).not.toHaveProperty('review');
+  expect(data).not.toHaveProperty('priceRange');
+  expect(JSON.stringify(data)).not.toMatch(/\d+\s*\+/);
+});
+
+test('seo-files', async ({ request }) => {
+  for (const [path, expected] of [['/robots.txt', 'Sitemap:'], ['/sitemap.xml', 'https://nf-performance-web.netlify.app/']]) {
+    const response = await request.get(path);
+    expect(response.status()).toBe(200);
+    expect(await response.text()).toContain(expected);
+  }
+  for (const path of ['/favicon.svg', '/apple-touch-icon.png', '/img/og-image.jpg']) {
+    expect((await request.get(path)).status()).toBe(200);
+  }
+});
+
+test('og-image-size', async ({ page }) => {
+  await page.goto('/');
+  const dimensions = await page.evaluate(() => new Promise(resolve => {
+    const image = new Image();
+    image.onload = () => resolve({ width: image.naturalWidth, height: image.naturalHeight });
+    image.src = '/img/og-image.jpg';
+  }));
+  expect(dimensions).toEqual({ width: 1200, height: 630 });
+});
+
 test('no-iframes', async ({ page }) => {
   await page.goto('/');
   await expect(page.locator('iframe')).toHaveCount(0);

@@ -1,11 +1,13 @@
 import { applyContact } from './contact.js';
 import { initReveal } from './reveal.js';
 import { initMenu } from './menu.js';
+import { initHero } from './hero.js';
 
 document.documentElement.classList.add('js');
 applyContact();
 initReveal();
 initMenu();
+initHero();
 
 const header = document.querySelector('.site-header');
 const hero = document.querySelector('.hero');

@@ -1,4 +1,5 @@
 import { test, expect } from '@playwright/test';
+import { activeWord } from '../site/js/hero.js';
 
 test('sections-exist', async ({ page }) => {
   await page.goto('/');
@@ -112,4 +113,60 @@ test('hero-cta', async ({ page }) => {
   await page.goto('/');
   await expect(page.getByRole('link', { name: 'Pide tu primera sesión' })).toHaveAttribute('href', 'https://wa.me/34634753925');
   await expect(page.getByRole('link', { name: 'Cómo llegar' })).toHaveAttribute('href', 'https://www.google.com/maps/search/?api=1&query=Calle+Mayor+31+30833+Sangonera+la+Verde');
+});
+
+test('hero-video-source', async ({ page }) => {
+  await page.setViewportSize({ width: 1440, height: 900 });
+  await page.goto('/');
+  await expect.poll(() => page.locator('#hero-media video').evaluate(video => video.currentSrc)).toMatch(/hero-1920\.mp4$/);
+
+  await page.setViewportSize({ width: 390, height: 844 });
+  await page.reload();
+  await expect.poll(() => page.locator('#hero-media video').evaluate(video => video.currentSrc)).toMatch(/hero-1280\.mp4$/);
+});
+
+test('hero-video-reduced-motion', async ({ page }) => {
+  await page.emulateMedia({ reducedMotion: 'reduce' });
+  await page.goto('/');
+  await expect(page.locator('#hero-media video')).toHaveJSProperty('currentSrc', '');
+  await expect(page.locator('.hero-words')).toBeHidden();
+});
+
+test('hero-words-sync', async ({ page }) => {
+  expect(activeWord(1)).toBe('fuerza');
+  expect(activeWord(8)).toBe('salud');
+  expect(activeWord(12)).toBe('confianza');
+  expect(activeWord(5)).toBeNull();
+
+  await page.setViewportSize({ width: 1440, height: 900 });
+  await page.goto('/');
+  const video = page.locator('#hero-media video');
+  await video.evaluate(element => element.pause());
+  for (const [time, word] of [[1, 'fuerza'], [8, 'salud'], [12, 'confianza'], [5, null]]) {
+    await video.evaluate((element, nextTime) => {
+      element.currentTime = nextTime;
+      element.dispatchEvent(new Event('seeked'));
+    }, time);
+    await page.evaluate(() => new Promise(requestAnimationFrame));
+    if (word) await expect(page.locator('.hero-word.is-active')).toHaveAttribute('data-word', word);
+    else await expect(page.locator('.hero-word.is-active')).toHaveCount(0);
+  }
+});
+
+test('hero-words-no-overlap', async ({ page }) => {
+  for (const viewport of [{ width: 360, height: 800 }, { width: 390, height: 844 }, { width: 1440, height: 900 }]) {
+    await page.setViewportSize(viewport);
+    await page.goto('/');
+    await page.locator('.hero-words').evaluate(element => element.dataset.word = 'fuerza');
+    const intersects = await page.evaluate(() => {
+      const words = document.querySelector('.hero-words');
+      const targets = ['.hero-title', '.hero-lede', '.hero-actions'];
+      const a = words.getBoundingClientRect();
+      return targets.some(selector => {
+        const b = document.querySelector(selector).getBoundingClientRect();
+        return a.width > 0 && a.height > 0 && b.width > 0 && b.height > 0 && !(a.right <= b.left || a.left >= b.right || a.bottom <= b.top || a.top >= b.bottom);
+      });
+    });
+    expect(intersects).toBe(false);
+  }
 });

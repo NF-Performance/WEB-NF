@@ -3,3 +3,4 @@ test-results/
 playwright-report/
 .superpowers/
 brand/raw/
+debug.log

@@ -373,6 +373,21 @@ test('gallery', async ({ page }) => {
   }
 });
 
+test('logo-sized', async ({ page }) => {
+  await page.goto('/');
+  const missing = await page.locator('img').evaluateAll(images => images
+    .filter(image => !image.hasAttribute('width') || !image.hasAttribute('height'))
+    .map(image => image.getAttribute('src')));
+  expect(missing).toEqual([]);
+});
+
+test('netlify-headers', async () => {
+  const fs = await import('node:fs/promises');
+  const config = await fs.readFile(new URL('../site/netlify.toml', import.meta.url), 'utf8');
+  for (const path of ['/fonts/*', '/media/*', '/img/*']) expect(config).toContain(path);
+  expect(config).toContain('immutable');
+});
+
 test('app-section', async ({ page }) => {
   await page.goto('/');
   await expect(page.locator('#app')).toContainText('El alta se hace en el centro');

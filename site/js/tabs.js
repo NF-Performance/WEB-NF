@@ -1,4 +1,14 @@
 export function initServiceTabs(root = document) {
+  root.querySelectorAll('.service-card').forEach(card => {
+    const tab = card.querySelector('[data-service-tab]');
+    if (!tab || tab.parentElement.matches('[role="tablist"]')) return;
+    const tablist = document.createElement('div');
+    tablist.className = 'service-tab-list';
+    tablist.setAttribute('role', 'tablist');
+    tablist.setAttribute('aria-label', tab.textContent.trim());
+    tab.replaceWith(tablist);
+    tablist.append(tab);
+  });
   const tabs = [...root.querySelectorAll('[data-service-tab]')];
   if (!tabs.length) return;
   const panels = [...root.querySelectorAll('.service-panel')];

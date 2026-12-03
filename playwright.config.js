@@ -7,7 +7,7 @@ export default defineConfig({
     browserName: 'chromium',
   },
   webServer: {
-    command: 'npx serve site -l 4173',
+    command: process.platform === 'win32' ? 'npx.cmd serve site -l 4173' : 'npx serve site -l 4173',
     url: 'http://localhost:4173',
     reuseExistingServer: !process.env.CI,
   },

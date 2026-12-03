@@ -385,7 +385,24 @@ test('netlify-headers', async () => {
   const fs = await import('node:fs/promises');
   const config = await fs.readFile(new URL('../site/netlify.toml', import.meta.url), 'utf8');
   for (const path of ['/fonts/*', '/media/*', '/img/*']) expect(config).toContain(path);
-  expect(config).toContain('immutable');
+  const flat = config.replace(/\s+/g, ' ');
+  expect(flat).toContain('for = "/fonts/*" [headers.values] Cache-Control = "public, max-age=31536000, immutable"');
+  expect(flat).toContain('for = "/media/*" [headers.values] Cache-Control = "public, max-age=604800"');
+  expect(flat).toContain('for = "/img/*" [headers.values] Cache-Control = "public, max-age=604800"');
+});
+
+test('single-tablist', async ({ page }) => {
+  await page.goto('/');
+  const tablist = page.locator('[role="tablist"]');
+  await expect(tablist).toHaveCount(1);
+  const tabs = tablist.locator('[role="tab"]');
+  await expect(tabs).toHaveCount(4);
+  await page.locator('#tab-fuerza').focus();
+  await page.keyboard.press('ArrowRight');
+  await expect(page.locator('#tab-grupos')).toBeFocused();
+  await expect(page.locator('#tab-grupos')).toHaveAttribute('aria-selected', 'true');
+  await page.keyboard.press('End');
+  await expect(page.locator('#tab-recuperacion')).toBeFocused();
 });
 
 test('app-section', async ({ page }) => {

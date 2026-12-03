@@ -68,26 +68,11 @@
 - Las fotos de referencia de estilo se generan con Nano Banana 2.1 usando como referencia la imagen de la kettlebell (creación `tCzs91AmZJ`).
 - El proyecto de Magnific es `b612c45a-59bd-4d12-84af-32597e4c57f6`.
 
-## En curso al cerrar esta conversación: Tasks 5 y 6, encargadas a Codex
-- **Trabajo de Codex en segundo plano:** su salida estará en
-  `C:\Users\david\AppData\Local\Temp\claude\130dd5f013aae7bc\0fb3ccd0-f77a-4164-a457-3620b58c3e77\tasks\b19rra0c9.output`
-- **Qué tiene que hacer:** sustituir los 5 huecos provisionales de `site/index.html` (`#quienes-somos`, `#despues-de-los-40`, `#centro`, `#app`, `#contacto`) por las secciones reales y añadir el `<footer>`.
-- **Textos que se le dieron:**
-  - **Lidia:** foto pendiente marcada con `data-pendiente="foto-lidia"`, con el monograma NF en su lugar.
-  - **Sarcopenia:** contenido sacado de `flyer.jpg`, con los indicadores "MÚSCULO ↓ / FUERZA ↑" y el cierre "Cuida tus músculos, cuida tu salud" con botón a WhatsApp.
-  - **Galería:** 8 fotos reales.
-  - **App:** "El alta se hace en el centro".
-  - **Contacto:** mapa dibujado en SVG que enlaza a Google Maps.
-  - **Pie:** "Tu bienestar, nuestra prioridad" y "© 2026 NF Performance".
-- **Fotos de la galería:** ya están preparadas en `site/img/centro/`. Son 8, en AVIF y JPG, a 800 y 1600 px: sala-cardio, sala-fuerza, mancuernas-rack, kettlebells, mancuernas-suelo, bandas, rack-potencia y discos.
-- **Tests nuevos pedidos (10):** lidia, lidia-photo-pending, sarcopenia, no-fake-stats, gallery, app-section, contact-links, no-iframes, hours y footer.
-- **Al retomar:**
-  1. Mirar si Codex terminó. Si el trabajo se perdió, volver a encargarlo con el mismo contenido de este resumen.
-  2. Ejecutar `npm.cmd test` y comprobar que pasan los 40 (30 + 10).
-  3. Revisar capturas a 1440×900 y 390×844. El servidor de capturas es `npx.cmd serve site -l 4180`. Para el script de Playwright hace falta `NODE_PATH=NF-web/node_modules` y `require('@playwright/test')`.
-  4. Hacer commit: "feat: Lidia, después de los 40, centro, app, contacto y pie".
-  5. Anotar en el ledger Task 5 y Task 6 como completas.
-  6. Enseñar las capturas a David.
+## Tasks 5 y 6: hechas (commit siguiente a 0bea402)
+- **Secciones nuevas:** Quiénes somos (Lidia, con hueco de foto `data-pendiente="foto-lidia"`), Para ti después de los 40 (sarcopenia, MÚSCULO ↓ / FUERZA ↑), El centro (galería con 8 fotos reales en `site/img/centro/`), La app NF (incluye "El alta se hace en el centro"), Contacto (mapa SVG que enlaza a Google Maps) y pie de página.
+- **Tests:** 40 de 40 pasan.
+- **Arreglos de Claude tras revisar las capturas:** la línea "Domingo cerrado" ya no la borra `contact.js`, el botón "Cómo llegar" se ve, la galería no deja huecos y el titular de la sección 04 ya no se pisa.
+- **Pendiente:** enseñar las capturas a David (`docs/capturas/*-secciones.png`) y recoger su opinión.
 
 ## Lo que queda después
 - **Task 7, buscadores y redes:** título, descripción, Open Graph, JSON-LD (LocalBusiness, `openingHours` "Mo-Sa 06:30-22:00"), robots.txt, sitemap.xml y favicon.

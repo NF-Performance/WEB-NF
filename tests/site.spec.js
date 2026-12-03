@@ -161,7 +161,7 @@ test('logo-negative-on-hero', async ({ page }) => {
 test('hero-cta-above-fold', async ({ page }) => {
   await page.setViewportSize({ width: 1280, height: 720 });
   await page.goto('/');
-  const box = await page.locator('.button-primary').boundingBox();
+  const box = await page.locator('.hero-actions .button-primary').boundingBox();
   expect(box).not.toBeNull();
   expect(box.y + box.height).toBeLessThanOrEqual(720);
 });
@@ -169,7 +169,7 @@ test('hero-cta-above-fold', async ({ page }) => {
 test('hero-cta', async ({ page }) => {
   await page.goto('/');
   await expect(page.getByRole('link', { name: 'Pide tu primera sesión' })).toHaveAttribute('href', 'https://wa.me/34634753925');
-  await expect(page.getByRole('link', { name: 'Cómo llegar' })).toHaveAttribute('href', 'https://www.google.com/maps/search/?api=1&query=Calle+Mayor+31+30833+Sangonera+la+Verde');
+  await expect(page.locator('.hero-actions').getByRole('link', { name: 'Cómo llegar', exact: true })).toHaveAttribute('href', 'https://www.google.com/maps/search/?api=1&query=Calle+Mayor+31+30833+Sangonera+la+Verde');
 });
 
 test('hero-video-source', async ({ page }) => {
@@ -329,4 +329,103 @@ test('services-no-horizontal-scroll', async ({ page }) => {
   await page.setViewportSize({ width: 360, height: 800 });
   await page.goto('/');
   expect(await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth)).toBe(true);
+});
+
+test('lidia', async ({ page }) => {
+  await page.goto('/');
+  const section = page.locator('#quienes-somos');
+  await expect(section).toContainText('Lidia González');
+  await expect(section).toContainText('fútbol sala');
+  await expect(section).toContainText('Educación Física');
+  await expect(section).toContainText('nutrición');
+});
+
+test('lidia-photo-pending', async ({ page }) => {
+  await page.goto('/');
+  const photo = page.locator('[data-pendiente="foto-lidia"]');
+  await expect(photo).toHaveAttribute('role', 'img');
+  await expect(photo).toHaveAttribute('aria-label', /.+/);
+});
+
+test('sarcopenia', async ({ page }) => {
+  await page.goto('/');
+  const section = page.locator('#despues-de-los-40');
+  await expect(section).toContainText('sarcopenia');
+  await expect(section).toContainText('Cuida tus músculos, cuida tu salud');
+});
+
+test('no-fake-stats', async ({ page }) => {
+  await page.goto('/');
+  const text = await page.locator('body').innerText();
+  expect(text).not.toMatch(/\d+\s*\+/);
+  expect(text.toLowerCase()).not.toContain('socios');
+});
+
+test('gallery', async ({ page }) => {
+  await page.goto('/');
+  const images = page.locator('#centro img');
+  await expect(images).toHaveCount(8);
+  for (const image of await images.all()) {
+    await expect(image).toHaveAttribute('alt', /.+/);
+    await expect(image).toHaveAttribute('loading', 'lazy');
+    await expect(image).toHaveAttribute('width', /.+/);
+    await expect(image).toHaveAttribute('height', /.+/);
+  }
+});
+
+test('app-section', async ({ page }) => {
+  await page.goto('/');
+  await expect(page.locator('#app')).toContainText('El alta se hace en el centro');
+  await expect(page.locator('#app a[href="https://nf-performance.netlify.app"]')).toHaveCount(1);
+});
+
+test('contact-links', async ({ page }) => {
+  await page.goto('/');
+  expect(await page.locator('a[href*="wa.me"]').evaluateAll(links => links.map(link => link.getAttribute('href')))).toEqual([
+    'https://wa.me/34634753925',
+    'https://wa.me/34634753925',
+    'https://wa.me/34634753925',
+    'https://wa.me/34634753925',
+    'https://wa.me/34634753925',
+    'https://wa.me/34634753925',
+    'https://wa.me/34634753925',
+  ]);
+  expect(await page.locator('a[href^="tel:"]').evaluateAll(links => links.every(link => link.getAttribute('href') === 'tel:+34634753925'))).toBe(true);
+  await expect(page.locator('a[href="#"]')).toHaveCount(0);
+  await expect(page.locator('a[href=""]')).toHaveCount(0);
+});
+
+test('no-iframes', async ({ page }) => {
+  await page.goto('/');
+  await expect(page.locator('iframe')).toHaveCount(0);
+});
+
+test('hours', async ({ page }) => {
+  await page.goto('/');
+  const section = page.locator('#contacto');
+  await expect(section).toContainText('Lunes a sábado');
+  await expect(section).toContainText('6:30');
+  await expect(section).toContainText('22:00');
+  await expect(section).toContainText('Domingo cerrado');
+  const mapLink = section.locator('.contact-map-link');
+  await expect(mapLink).toBeVisible();
+  const [color, bg] = await mapLink.evaluate((el) => {
+    let node = el;
+    let background = 'rgba(0, 0, 0, 0)';
+    while (node && (background === 'rgba(0, 0, 0, 0)' || background === 'transparent')) {
+      background = getComputedStyle(node).backgroundColor;
+      node = node.parentElement;
+    }
+    return [getComputedStyle(el).color, background];
+  });
+  expect(color).not.toBe(bg);
+});
+
+test('footer', async ({ page }) => {
+  await page.goto('/');
+  const footer = page.locator('footer');
+  await expect(footer).toContainText('Tu bienestar, nuestra prioridad');
+  await expect(footer).toContainText('© 2026 NF Performance');
+  await expect(footer).not.toContainText('Aviso legal');
+  await expect(footer).not.toContainText('Privacidad');
 });

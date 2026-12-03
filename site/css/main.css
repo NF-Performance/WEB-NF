@@ -12,3 +12,4 @@
 :focus-visible{outline:3px solid var(--gold-soft);outline-offset:4px}
 .hero-words{right:clamp(20px,4vw,64px)}
 @media(max-width:720px) and (prefers-reduced-motion:no-preference){.hero-words{display:block;top:78px;right:20px;bottom:auto;width:min(42vw,170px);height:34px}}
+.service-media img,.service-media video{object-position:74% center}@media(max-width:720px){.hero-media img,.hero-media video{object-position:72% center}}

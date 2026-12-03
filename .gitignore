@@ -4,3 +4,4 @@ playwright-report/
 .superpowers/
 brand/raw/
 debug.log
+.netlify/

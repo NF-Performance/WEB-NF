@@ -56,3 +56,6 @@ button,a{touch-action:manipulation}
 /* Minimum readable size for structural labels at every viewport. */
 .hero-strip,.section-tagline,.eyebrow,.section-label{font-size:.8125rem}
 .service-card{scroll-margin-top:96px}.services-cta{gap:32px;margin-top:64px;padding-top:40px}.services-cta p{max-width:22ch;font-family:Anton,Impact,sans-serif;font-size:clamp(2.25rem,4.4vw,4rem);line-height:.98;text-transform:uppercase}.services-cta p span{color:var(--gold-text)}.services-cta .button{min-height:60px;padding:16px 30px;font-size:1.125rem}@media(max-width:720px){.services-cta p{font-size:clamp(2.1rem,10vw,2.75rem)}}
+@media(min-width:768px){.services-grid{grid-template-columns:1fr;gap:16px}.service-card{display:grid;grid-template-columns:minmax(0,5fr) minmax(0,7fr)}.service-media{aspect-ratio:auto;min-height:320px;height:100%}.service-panel{display:flex;flex-direction:column;justify-content:center;padding:40px clamp(24px,3.5vw,56px)}.service-panel h3{font-size:clamp(2.5rem,3.6vw,3.5rem)}.service-card:nth-child(even) .service-media{order:2}}
+@media(min-width:1100px){.service-panel ul{grid-template-columns:repeat(2,minmax(0,1fr));gap:24px 48px}}
+@media(min-width:768px){.service-card:nth-child(even){grid-template-columns:minmax(0,7fr) minmax(0,5fr)}.service-panel li{align-content:start}}

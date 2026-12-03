@@ -90,13 +90,9 @@ test('body-size', async ({ page }) => {
   expect(fontSize).toBeGreaterThanOrEqual(18);
 });
 
-test('logo-animates', async ({ page }) => {
+test('no-hero-logo', async ({ page }) => {
   await page.goto('/');
-  const ring = page.locator('#nf-ring');
-  await expect(ring).toHaveAttribute('stroke-dasharray', /\d/);
-  await expect(ring).toHaveCSS('animation-name', /nf-ring-draw|none/);
-  await expect(page.locator('#nf-n')).toHaveCount(1);
-  await expect(page.locator('#nf-f')).toHaveCount(1);
+  await expect(page.locator('.hero-logo')).toHaveCount(0);
 });
 
 test('reduced-motion', async ({ page }) => {

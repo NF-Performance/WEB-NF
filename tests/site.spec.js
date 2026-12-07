@@ -1,6 +1,8 @@
 import { test, expect } from '@playwright/test';
 import { activeWord } from '../site/js/hero.js';
 
+const WHATSAPP_HREF = 'https://wa.me/34634753925?text=Hola%2C%20he%20visto%20la%20web%20de%20NF%20Performance%20y%20me%20gustar%C3%ADa%20informaci%C3%B3n%20para%20empezar.';
+
 test('sections-exist', async ({ page }) => {
   await page.goto('/');
   for (const id of ['inicio', 'servicios', 'quienes-somos', 'despues-de-los-40', 'centro', 'app', 'contacto']) {
@@ -10,7 +12,7 @@ test('sections-exist', async ({ page }) => {
 
 test('contact-applied', async ({ page }) => {
   await page.goto('/');
-  await expect(page.locator('[data-contact="whatsapp"]').first()).toHaveAttribute('href', 'https://wa.me/34634753925');
+  await expect(page.locator('[data-contact="whatsapp"]').first()).toHaveAttribute('href', WHATSAPP_HREF);
   await expect(page.locator('[data-contact="phone"]').first()).toHaveAttribute('href', 'tel:+34634753925');
   await expect(page.locator('[data-contact="phone"]').first()).toHaveText('634 75 39 25');
   await expect(page.locator('[data-contact="email"]').first()).toHaveAttribute('href', 'mailto:infonfperformance@gmail.com');
@@ -70,10 +72,14 @@ test('services-no-js', async ({ browser }) => {
 test('hero-strip-links', async ({ page }) => {
   await page.setViewportSize({ width: 1440, height: 900 });
   await page.goto('/');
-  const links = page.locator('.hero-strip a');
-  await expect(links).toHaveCount(4);
-  expect(await links.evaluateAll(elements => elements.map(element => element.getAttribute('href')))).toEqual(['#servicio-fuerza', '#servicio-grupos', '#servicio-cuerpo-mente', '#servicio-recuperacion']);
-  await page.getByRole('link', { name: /02 GRUPOS/ }).click();
+  const help = page.locator('#ayuda');
+  await expect(help.getByRole('heading', { name: '¿EN QUÉ TE PODEMOS AYUDAR?' })).toBeVisible();
+  const links = help.locator('.help-list a');
+  await expect(links).toHaveCount(5);
+  expect(await links.evaluateAll(elements => elements.map(element => element.getAttribute('href')))).toEqual(['#servicio-fuerza', '#servicio-grupos', '#servicio-cuerpo-mente', '#servicio-recuperacion', '#servicio-recuperacion']);
+  await expect(help.locator('a[data-contact="whatsapp"]')).toHaveAttribute('href', WHATSAPP_HREF);
+  await expect(page.locator('.hero-strip')).toHaveCount(0);
+  await links.nth(1).click();
   await expect(page).toHaveURL(/#servicio-grupos$/);
   await expect(page.locator('#servicio-grupos')).toBeInViewport();
 });
@@ -166,7 +172,7 @@ test('hero-cta-above-fold', async ({ page }) => {
 
 test('hero-cta', async ({ page }) => {
   await page.goto('/');
-  await expect(page.getByRole('link', { name: 'Pide tu primera sesión' })).toHaveAttribute('href', 'https://wa.me/34634753925');
+  await expect(page.getByRole('link', { name: 'Pide tu primera sesión' })).toHaveAttribute('href', WHATSAPP_HREF);
   await expect(page.locator('.hero-actions').getByRole('link', { name: 'Cómo llegar', exact: true })).toHaveAttribute('href', 'https://www.google.com/maps/search/?api=1&query=Calle+Mayor+31+30833+Sangonera+la+Verde');
 });
 
@@ -320,7 +326,10 @@ test('services-reduced-motion', async ({ page }) => {
   await page.waitForTimeout(250);
   expect(await page.locator('video[data-lazy]').evaluateAll(videos => videos.every(video => !video.currentSrc))).toBe(true);
   expect(clipRequests).toEqual([]);
-  await expect(page.locator('.marquee-track').first()).toHaveCSS('animation-name', 'none');
+  expect(await page.locator('.service-card, .service-media video').evaluateAll(elements => elements.every(element => {
+    const style = getComputedStyle(element);
+    return style.transitionDuration === '0s' && style.animationName === 'none';
+  }))).toBe(true);
 });
 
 test('services-no-horizontal-scroll', async ({ page }) => {
@@ -332,17 +341,23 @@ test('services-no-horizontal-scroll', async ({ page }) => {
 test('lidia', async ({ page }) => {
   await page.goto('/');
   const section = page.locator('#quienes-somos');
-  await expect(section).toContainText('Lidia González');
-  await expect(section).toContainText('fútbol sala');
-  await expect(section).toContainText('Educación Física');
-  await expect(section).toContainText('nutrición');
+  await expect(section).toContainText('Lydia González Parra');
+  await expect(section).toContainText('Soy jugadora profesional de fútbol sala en activo y licenciada en Ciencias de la Actividad Física y del Deporte');
 });
 
-test('lidia-photo-pending', async ({ page }) => {
+test('lidia-photo', async ({ page }) => {
   await page.goto('/');
-  const photo = page.locator('[data-pendiente="foto-lidia"]');
-  await expect(photo).toHaveAttribute('role', 'img');
-  await expect(photo).toHaveAttribute('aria-label', /.+/);
+  const frame = page.locator('.lidia-photo');
+  const image = frame.locator('img');
+  await frame.scrollIntoViewIfNeeded();
+  await expect(image).toBeVisible();
+  await expect.poll(() => image.evaluate(element => element.naturalWidth)).toBeGreaterThan(0);
+  await expect(image).toHaveAttribute('src', '/img/lydia-640.jpg');
+  await expect(image).toHaveAttribute('alt', 'Lydia González Parra, directora de NF Performance');
+  const [frameBox, imageBox] = await Promise.all([frame.boundingBox(), image.boundingBox()]);
+  expect(frameBox).not.toBeNull();
+  expect(imageBox).not.toBeNull();
+  expect(Math.abs(imageBox.height - frameBox.height)).toBeLessThanOrEqual(2);
 });
 
 test('sarcopenia', async ({ page }) => {
@@ -397,16 +412,17 @@ test('app-section', async ({ page }) => {
 
 test('contact-links', async ({ page }) => {
   await page.goto('/');
-  expect(await page.locator('a[href*="wa.me"]').evaluateAll(links => links.map(link => link.getAttribute('href')))).toEqual([
-    'https://wa.me/34634753925',
-    'https://wa.me/34634753925',
-    'https://wa.me/34634753925',
-    'https://wa.me/34634753925',
-    'https://wa.me/34634753925',
-    'https://wa.me/34634753925',
-    'https://wa.me/34634753925',
-  ]);
+  expect(await page.locator('a[href*="wa.me"]').evaluateAll(links => links.map(link => link.getAttribute('href')))).toEqual(Array(8).fill(WHATSAPP_HREF));
   expect(await page.locator('a[href^="tel:"]').evaluateAll(links => links.every(link => link.getAttribute('href') === 'tel:+34634753925'))).toBe(true);
+  const contact = page.locator('#contacto');
+  await expect(contact.locator('.contact-actions a')).toHaveCount(3);
+  await expect(contact.locator('.contact-actions a').nth(0)).toHaveAttribute('href', WHATSAPP_HREF);
+  await expect(contact.locator('.contact-actions a').nth(0)).toHaveText(/WhatsApp/);
+  await expect(contact.locator('.contact-actions a').nth(1)).toHaveAttribute('href', 'tel:+34634753925');
+  await expect(contact.locator('.contact-actions a').nth(1)).toHaveText('Llamar al 634 75 39 25');
+  await expect(contact.locator('.contact-actions a').nth(2)).toHaveAttribute('href', 'https://www.google.com/maps/search/?api=1&query=Calle+Mayor+31+30833+Sangonera+la+Verde');
+  await expect(contact.locator('.contact-details dd').filter({ hasText: '634 75 39 25' })).toHaveCount(2);
+  await expect(contact.locator('.contact-details dd').filter({ hasText: '@performancenf' })).toHaveCount(1);
   await expect(page.locator('a[href="#"]')).toHaveCount(0);
   await expect(page.locator('a[href=""]')).toHaveCount(0);
 });
@@ -495,7 +511,7 @@ test('hours', async ({ page }) => {
 test('footer', async ({ page }) => {
   await page.goto('/');
   const footer = page.locator('footer');
-  await expect(footer).toContainText('Tu bienestar, nuestra prioridad');
+  await expect(footer).toContainText('Entrenamiento cercano en Sangonera la Verde');
   await expect(footer).toContainText('© 2026 NF Performance');
   await expect(footer).not.toContainText('Aviso legal');
   await expect(footer).not.toContainText('Privacidad');

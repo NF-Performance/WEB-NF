@@ -5,7 +5,7 @@ const WHATSAPP_HREF = 'https://wa.me/34634753925?text=Hola%2C%20he%20visto%20la%
 
 test('sections-exist', async ({ page }) => {
   await page.goto('/');
-  for (const id of ['inicio', 'servicios', 'quienes-somos', 'despues-de-los-40', 'centro', 'app', 'contacto']) {
+  for (const id of ['inicio', 'servicios', 'quienes-somos', 'para-todos', 'centro', 'app', 'contacto']) {
     await expect(page.locator(`#${id}`)).toHaveCount(1);
   }
 });
@@ -69,24 +69,35 @@ test('services-no-js', async ({ browser }) => {
   await context.close();
 });
 
-test('hero-strip-links', async ({ page }) => {
-  await page.setViewportSize({ width: 1440, height: 900 });
+test('no-help-module', async ({ page }) => {
   await page.goto('/');
-  const help = page.locator('#ayuda');
-  await expect(help.getByRole('heading', { name: '¿EN QUÉ TE PODEMOS AYUDAR?' })).toBeVisible();
-  const links = help.locator('.help-list a');
-  await expect(links).toHaveCount(5);
-  expect(await links.evaluateAll(elements => elements.map(element => element.getAttribute('href')))).toEqual(['#servicio-fuerza', '#servicio-grupos', '#servicio-cuerpo-mente', '#servicio-recuperacion', '#servicio-recuperacion']);
-  await expect(help.locator('a[data-contact="whatsapp"]')).toHaveAttribute('href', WHATSAPP_HREF);
-  await expect(page.locator('.hero-strip')).toHaveCount(0);
-  await links.nth(1).click();
-  await expect(page).toHaveURL(/#servicio-grupos$/);
-  await expect(page.locator('#servicio-grupos')).toBeInViewport();
+  await expect(page.locator('#ayuda')).toHaveCount(0);
+  await expect(page.locator('#servicios h2')).toHaveText('CÓMO TE PODEMOS AYUDAR');
+});
+
+test('services-collapsible', async ({ page }) => {
+  await page.setViewportSize({ width: 375, height: 812 });
+  await page.goto('/');
+  const details = page.locator('.service-details');
+  await expect(details).toHaveCount(4);
+  const first = details.first();
+  await expect(first.locator('h3')).toBeVisible();
+  await expect(first.locator('ul')).toBeHidden();
+  const summary = first.locator('summary');
+  expect((await summary.boundingBox()).height).toBeGreaterThanOrEqual(44);
+  await summary.click();
+  await expect(first.locator('ul')).toBeVisible();
+});
+
+test('section-order', async ({ page }) => {
+  await page.goto('/');
+  const ids = await page.locator('main > section').evaluateAll(s => s.map(e => e.id));
+  expect(ids).toEqual(['inicio', 'servicios', 'para-todos', 'quienes-somos', 'centro', 'app', 'contacto']);
 });
 
 test('section-numbers', async ({ page }) => {
   await page.goto('/');
-  await expect(page.locator('#servicios')).toContainText('02');
+  await expect(page.locator('#servicios')).toContainText('01');
   await expect(page.locator('#servicios .section-number')).toBeVisible();
 });
 
@@ -362,9 +373,10 @@ test('lidia-photo', async ({ page }) => {
 
 test('sarcopenia', async ({ page }) => {
   await page.goto('/');
-  const section = page.locator('#despues-de-los-40');
+  const section = page.locator('#para-todos');
   await expect(section).toContainText('sarcopenia');
   await expect(section).toContainText('Cuida tus músculos, cuida tu salud');
+  await expect(section).toContainText('Para todos.');
 });
 
 test('no-fake-stats', async ({ page }) => {
@@ -412,7 +424,7 @@ test('app-section', async ({ page }) => {
 
 test('contact-links', async ({ page }) => {
   await page.goto('/');
-  expect(await page.locator('a[href*="wa.me"]').evaluateAll(links => links.map(link => link.getAttribute('href')))).toEqual(Array(8).fill(WHATSAPP_HREF));
+  expect(await page.locator('a[href*="wa.me"]').evaluateAll(links => links.map(link => link.getAttribute('href')))).toEqual(Array(7).fill(WHATSAPP_HREF));
   expect(await page.locator('a[href^="tel:"]').evaluateAll(links => links.every(link => link.getAttribute('href') === 'tel:+34634753925'))).toBe(true);
   const contact = page.locator('#contacto');
   await expect(contact.locator('.contact-actions a')).toHaveCount(3);

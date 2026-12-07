@@ -87,11 +87,6 @@ button,a{touch-action:manipulation}
 /* Keep the services section content inside the desktop page gutters. */
 .services-section{max-width:90rem;margin:0 auto;padding:clamp(88px,10vw,144px) clamp(20px,4vw,64px) var(--space-10)}
 
-.help-section{max-width:90rem;margin:0 auto;padding:clamp(72px,9vw,128px) clamp(20px,4vw,64px);background:var(--bg);border-bottom:1px solid var(--line)}.help-section h2{max-width:12ch;margin:0;color:var(--ink);font-size:clamp(2.25rem,5vw,4rem);line-height:1.08}.help-list{margin:0;padding:0;list-style:none;border-top:1px solid var(--line)}.help-list li{border-bottom:1px solid var(--line)}.help-list a{display:flex;align-items:center;justify-content:space-between;gap:20px;min-height:56px;padding:12px 0;color:var(--ink);font-size:clamp(1.125rem,1.8vw,1.25rem);font-weight:500;line-height:1.35;text-decoration:none}.help-list a span{flex:none;color:var(--gold-text);font-size:1.5rem;line-height:1;transition:transform .2s ease}.help-list a:hover span,.help-list a:focus-visible span{transform:translateX(4px)}.help-cta{margin:28px 0 0;font-size:1.125rem}.help-cta a{display:inline-flex;align-items:center;min-height:44px;color:var(--ink);text-decoration:underline;text-underline-offset:4px}
-
-@media(min-width:1024px){.help-section{display:grid;grid-template-columns:minmax(240px,.8fr) minmax(0,1.2fr);column-gap:clamp(40px,8vw,128px);align-items:start}.help-section h2{grid-row:span 2}.help-list{grid-column:2}.help-cta{grid-column:2}}
-@media(max-width:720px){.help-section h2{margin-bottom:36px}}
-@media(prefers-reduced-motion:reduce){.help-list a span{transition:none}}
 
 
 
@@ -100,18 +95,36 @@ button,a{touch-action:manipulation}
 
 
 
-/* 02 · Servicios: rejilla 2×2 equilibrada (opción B). Los vídeos no cambian, solo su caja. */
-.services-grid{grid-template-columns:1fr;gap:24px}
-.service-card{display:flex;flex-direction:column}
-.service-media{aspect-ratio:16/9;height:auto;min-height:0;order:0}
-.service-panel ul{grid-template-columns:1fr}
+
+/* 01 · Cómo te podemos ayudar: vídeo y título a la vista, detalle en desplegable. Los vídeos no cambian, solo su caja. */
+.services-grid{grid-template-columns:1fr;gap:24px;align-items:start}
+.service-card,.service-card:nth-child(even){display:flex;flex-direction:column}
+.service-media,.service-card:nth-child(even) .service-media{aspect-ratio:16/9;height:auto;min-height:0;order:0}
+.service-panel{display:block;padding:0}
+.service-details summary{display:flex;flex-direction:column;align-items:flex-start;gap:10px;min-height:44px;padding:22px 20px 20px;cursor:pointer;list-style:none}
+.service-details summary::-webkit-details-marker{display:none}
+.service-details summary h3{margin:0}
+.service-toggle{display:inline-flex;align-items:center;gap:10px;min-height:44px;font-size:1rem;font-weight:500;color:var(--bg);border-bottom:1px solid rgba(245,244,240,.35)}
+.service-toggle::after{content:"";width:12px;height:12px;background:linear-gradient(currentColor,currentColor) center/100% 2px no-repeat,linear-gradient(currentColor,currentColor) center/2px 100% no-repeat;transition:transform .25s ease-out}
+.service-details[open] .service-toggle::after{transform:rotate(45deg)}
+.service-toggle-less,.service-details[open] .service-toggle-more{display:none}
+.service-details[open] .service-toggle-less{display:inline}
+.service-details summary:hover .service-toggle{border-bottom-color:var(--gold-soft)}
+.service-details summary:focus-visible{outline:2px solid var(--gold-soft);outline-offset:-4px}
+.service-details ul{grid-template-columns:1fr;gap:18px;padding:4px 20px 28px}
 @media(min-width:768px){
   .services-grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:32px}
-  .service-card,.service-card:nth-child(even){display:grid;grid-template-columns:1fr;grid-template-rows:subgrid;grid-row:span 2;gap:0}
-  .service-card:nth-child(even) .service-media{order:0}
-  .service-media{aspect-ratio:4/3;height:auto;min-height:0}
-  .service-panel{justify-content:flex-start;padding:32px clamp(24px,2.8vw,44px) 36px}
+  .service-media,.service-card:nth-child(even) .service-media{aspect-ratio:4/3}
+  .service-details summary{padding:28px clamp(24px,2.8vw,44px) 24px}
   .service-panel h3{font-size:clamp(2.25rem,3vw,3rem)}
-  .service-panel ul{grid-template-columns:1fr;gap:18px}
+  .service-details ul{grid-template-columns:1fr;gap:18px;padding:4px clamp(24px,2.8vw,44px) 36px}
 }
-@media(min-width:1100px){.service-panel ul{grid-template-columns:1fr}}
+@media(min-width:1100px){.service-details ul{grid-template-columns:1fr}}
+@media(prefers-reduced-motion:reduce){.service-toggle::after{transition:none}}
+
+/* 02 · Para todos */
+.visually-hidden{position:absolute;width:1px;height:1px;margin:-1px;padding:0;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap;border:0}
+.forall-roll{margin-bottom:clamp(56px,7vw,96px)}
+.forall-list{margin:0;padding:0;list-style:none;font-family:Anton,Impact,sans-serif;text-transform:uppercase;line-height:1.08;font-size:clamp(1.75rem,4.2vw,3.75rem);color:var(--bg)}
+.forall-list li{padding:12px 0;border-bottom:1px solid rgba(245,244,240,.12)}
+.forall-list .forall-all{padding-top:18px;border-bottom:0;color:var(--gold-soft);font-size:1.6em}

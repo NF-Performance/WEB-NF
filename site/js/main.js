@@ -1,8 +1,8 @@
-import { applyContact } from './contact.js';
-import { initReveal } from './reveal.js';
-import { initMenu } from './menu.js';
-import { initHero } from './hero.js';
-import { initVideos } from './videos.js';
+import { applyContact } from './contact.js?v=20261207';
+import { initReveal } from './reveal.js?v=20261207';
+import { initMenu } from './menu.js?v=20261207';
+import { initHero } from './hero.js?v=20261207';
+import { initVideos } from './videos.js?v=20261207';
 
 document.documentElement.classList.add('js');
 for (const init of [applyContact, initReveal, initMenu, initHero, initVideos]) {

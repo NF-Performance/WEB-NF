@@ -19,6 +19,7 @@ function cutIndex(time) {
 }
 
 export function initHero(root = document) {
+  if (typeof window.IntersectionObserver !== 'function') return;
   const hero = root.querySelector('.hero');
   const media = root.querySelector('#hero-media');
   const video = media?.querySelector('video');

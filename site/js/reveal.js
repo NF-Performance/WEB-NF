@@ -1,6 +1,8 @@
 export function initReveal() {
-  if (!document.documentElement.classList.contains('js') || window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
-    document.querySelectorAll('.reveal, .gold-rule').forEach(element => element.classList.add('is-visible'));
+  const elements = document.querySelectorAll('.reveal, .gold-rule');
+  const showAll = () => elements.forEach(element => element.classList.add('is-visible'));
+  if (!document.documentElement.classList.contains('js') || window.matchMedia('(prefers-reduced-motion: reduce)').matches || typeof window.IntersectionObserver !== 'function') {
+    showAll();
     return;
   }
   const observer = new IntersectionObserver(entries => {
@@ -10,5 +12,6 @@ export function initReveal() {
       observer.unobserve(entry.target);
     });
   }, { threshold: 0.12, rootMargin: '0px 0px -8% 0px' });
-  document.querySelectorAll('.reveal, .gold-rule').forEach(element => observer.observe(element));
+  elements.forEach(element => observer.observe(element));
+  window.setTimeout(showAll, 2500);
 }

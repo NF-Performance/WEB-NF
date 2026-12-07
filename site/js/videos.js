@@ -1,4 +1,5 @@
 export function initVideos(root = document) {
+  if (typeof window.IntersectionObserver !== 'function') return;
   const reduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
   const saveData = navigator.connection?.saveData === true;
   if (reduced || saveData) return;

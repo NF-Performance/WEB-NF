@@ -87,3 +87,7 @@
 ## Herramientas
 - **ffmpeg:** `C:/Users/david/AppData/Roaming/Python/Python314/site-packages/imageio_ffmpeg/binaries/ffmpeg-win-x86_64-v7.1.exe`
 - **Python con Pillow y soporte AVIF:** funciona ejecutando `python` sin `-I`.
+
+
+## Análisis de mejoras (2026-12-04)
+Ver `docs/2026-12-04-analisis-web-mejoras.md`: diseño, usabilidad y textos, con prioridades y lo que falta de David.

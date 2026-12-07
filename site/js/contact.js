@@ -1,7 +1,7 @@
 export const CONTACT = {
   phone: '+34634753925',
   phoneDisplay: '634 75 39 25',
-  whatsapp: 'https://wa.me/34634753925',
+  whatsapp: 'https://wa.me/34634753925?text=Hola%2C%20he%20visto%20la%20web%20de%20NF%20Performance%20y%20me%20gustar%C3%ADa%20informaci%C3%B3n%20para%20empezar.',
   email: 'infonfperformance@gmail.com',
   instagram: 'https://www.instagram.com/performancenf/',
   address: 'Calle Mayor 31, 30833 Sangonera la Verde (Murcia)',

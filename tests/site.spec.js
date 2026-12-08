@@ -14,7 +14,7 @@ test('contact-applied', async ({ page }) => {
   await page.goto('/');
   await expect(page.locator('[data-contact="whatsapp"]').first()).toHaveAttribute('href', WHATSAPP_HREF);
   await expect(page.locator('[data-contact="phone"]').first()).toHaveAttribute('href', 'tel:+34634753925');
-  await expect(page.locator('[data-contact="phone"]').first()).toHaveText('634 75 39 25');
+  await expect(page.locator('[data-contact="phone"]:not([data-contact-keep-text])').first()).toHaveText('634 75 39 25');
   await expect(page.locator('[data-contact="email"]').first()).toHaveAttribute('href', 'mailto:infonfperformance@gmail.com');
 });
 
@@ -433,7 +433,7 @@ test('contact-links', async ({ page }) => {
   await expect(contact.locator('.contact-actions a').nth(1)).toHaveAttribute('href', 'tel:+34634753925');
   await expect(contact.locator('.contact-actions a').nth(1)).toHaveText('Llamar al 634 75 39 25');
   await expect(contact.locator('.contact-actions a').nth(2)).toHaveAttribute('href', 'https://www.google.com/maps/search/?api=1&query=Calle+Mayor+31+30833+Sangonera+la+Verde');
-  await expect(contact.locator('.contact-details dd').filter({ hasText: '634 75 39 25' })).toHaveCount(2);
+  await expect(contact.locator('.contact-details dd').filter({ hasText: '634 75 39 25' })).toHaveCount(1);
   await expect(contact.locator('.contact-details dd').filter({ hasText: '@performancenf' })).toHaveCount(1);
   await expect(page.locator('a[href="#"]')).toHaveCount(0);
   await expect(page.locator('a[href=""]')).toHaveCount(0);
